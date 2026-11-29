@@ -1,0 +1,33 @@
+@startuml
+!include ../../_style.puml
+title ВИ-01 «Объявить конкурс» и ВИ-09 «Контролировать ход экспертизы»
+
+actor "Координатор\nконкурса" as coord
+participant "конкурс : Конкурс" as comp
+participant "критерий :\nКритерийОценки" as crit
+participant "экспертиза :\nЭкспертиза" as board
+participant "назначение :\nНазначение" as asg
+
+== ВИ-01 ==
+create comp
+coord -> comp : <<create>> Конкурс(код, название, сроки, бюджет, критерии)
+activate comp
+loop для каждого критерия
+  create crit
+  comp -> crit : <<create>> КритерийОценки(название, вес)
+end
+comp --> coord : конкурс объявлен
+deactivate comp
+
+== ВИ-09 ==
+coord -> board : сводкаХода(конкурс)
+activate board
+loop для каждого назначения по заявкам конкурса
+  board -> asg : срокОтветаИстёк(момент)
+  activate asg
+  asg --> board : истёк
+  deactivate asg
+end
+board --> coord : статусы, сроки и просрочки
+deactivate board
+@enduml

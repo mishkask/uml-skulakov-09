@@ -1,0 +1,36 @@
+@startuml
+!include ../../_style.puml
+title Диаграмма развёртывания
+left to right direction
+
+node "Устройство пользователя" as client {
+  node "Браузер" as browser {
+    artifact "web-app (JS)" as webapp
+  }
+}
+node "Площадка фонда (серверы в России)" as dc {
+  node "Сервер приложений" as appnode {
+    artifact "веб-сервер nginx\nсо статикой" as nginx
+    artifact "backend-api.jar" as apijar
+    artifact "worker.jar" as workerjar
+  }
+  node "Сервер сообщений" as mqnode {
+    queue "RabbitMQ" as mq
+  }
+  node "Сервер данных" as datanode {
+    database "PostgreSQL 16" as pg
+    storage "MinIO" as s3
+  }
+}
+cloud "Реестр публикаций" as registry
+cloud "Почтовый сервис" as mail
+
+webapp --> nginx : HTTPS/443
+nginx --> apijar : HTTP/8080
+apijar --> pg : JDBC, TLS/5432
+apijar --> s3 : S3, HTTPS/9000
+apijar --> registry : HTTPS/443
+workerjar --> pg : JDBC, TLS/5432
+workerjar --> mq : AMQP/5672
+workerjar --> mail : SMTP, TLS/587
+@enduml

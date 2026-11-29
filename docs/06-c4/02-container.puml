@@ -1,0 +1,35 @@
+@startuml
+!include <C4/C4_Container>
+title Уровень 2. Контейнеры: ИС грантовой экспертизы
+
+Person(applicant, "Заявитель")
+Person(expert, "Эксперт")
+Person(coordinator, "Координатор конкурса")
+Person(council, "Экспертный совет")
+
+System_Boundary(grants, "ИС грантовой экспертизы") {
+  Container(web, "Веб-клиент", "TypeScript, React", "Личные кабинеты всех ролей")
+  Container(api, "Backend API", "Java 21, Spring Boot", "Правила экспертизы, права доступа, REST")
+  ContainerDb(db, "Основная БД", "PostgreSQL 16", "Конкурсы, заявки, назначения, рецензии, решения, исходящие сообщения")
+  ContainerDb(files, "Файловое хранилище", "MinIO, S3 API", "Тексты заявок и обезличенные версии")
+  ContainerQueue(queue, "Очередь сообщений", "RabbitMQ", "Письма на отправку")
+  Container(worker, "Фоновый обработчик", "Java 21, Spring Boot", "Отправка писем с повторами, контроль сроков")
+}
+
+System_Ext(registry, "Реестр публикаций")
+System_Ext(mail, "Почтовый сервис")
+
+Rel(applicant, web, "Подаёт заявку, читает результаты", "HTTPS")
+Rel(expert, web, "Рецензирует", "HTTPS")
+Rel(coordinator, web, "Ведёт конкурс", "HTTPS")
+Rel(council, web, "Вносит решения", "HTTPS")
+Rel(web, api, "Вызывает", "JSON/HTTPS")
+Rel(api, db, "Читает и пишет", "JDBC/TLS")
+Rel(api, files, "Сохраняет и отдаёт файлы", "S3/HTTPS")
+Rel(api, registry, "Запрашивает совместные публикации", "HTTPS")
+Rel(worker, db, "Читает исходящие, проверяет сроки", "JDBC/TLS")
+Rel(worker, queue, "Публикует и получает письма", "AMQP")
+Rel(worker, mail, "Передаёт письма", "SMTP/TLS")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+!include ../../_style.puml
+' Проверка среды (шаг 1.1)
+actor "Заявитель" as applicant
+participant "ИС грантовой экспертизы" as system
+applicant -> system : Подать заявку
+system --> applicant : Заявка зарегистрирована
+@enduml

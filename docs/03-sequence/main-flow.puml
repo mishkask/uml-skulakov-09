@@ -1,0 +1,48 @@
+@startuml
+!include ../../_style.puml
+title ВИ-03 «Назначить экспертов»: основной сценарий
+
+actor "Координатор\nконкурса" as coord
+participant "экспертиза :\nЭкспертиза" as app
+participant "эксперт : Эксперт" as exp
+participant "правило :\nПравилоКонфликта" as rule
+participant "Реестр публикаций\n«system»" as reg
+participant "назначение :\nНазначение" as asg
+participant "Почтовый сервис\n«system»" as mail
+
+coord -> app : подобратьКандидатов(заявка)
+activate app
+loop для каждого эксперта фонда
+  app -> exp : доступенДля(направление)
+  activate exp
+  exp --> app : доступен
+  deactivate exp
+  opt эксперт доступен
+    loop для каждого правила и участника заявки
+      app -> rule : проверить(персона, заявка)
+      activate rule
+      opt правило соавторства
+        rule -> reg : совместныеПубликации(персоны, годы)
+        activate reg
+        reg --> rule : список публикаций
+        deactivate reg
+      end
+      rule --> app : РезультатПроверки
+      deactivate rule
+    end
+  end
+end
+app --> coord : кандидаты с результатами проверки
+deactivate app
+
+coord -> app : назначить(заявка, эксперты, срокРецензии)
+activate app
+ref over app, exp, rule, reg : повторная проверка нагрузки и конфликтов
+loop для каждого выбранного эксперта
+  create asg
+  app -> asg : <<create>> Назначение(эксперт, срокРецензии)
+  asg ->> mail : приглашение(аннотация, срокОтвета)
+end
+app --> coord : назначения созданы
+deactivate app
+@enduml

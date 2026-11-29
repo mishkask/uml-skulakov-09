@@ -1,0 +1,47 @@
+name: Render diagrams
+
+on:
+  push:
+    paths: ['docs/**', '_style.puml', 'scripts/**', '.github/workflows/diagrams.yml']
+  pull_request:
+    paths: ['docs/**', '_style.puml', 'scripts/**', '.github/workflows/diagrams.yml']
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Graphviz and fonts
+        run: sudo apt-get update && sudo apt-get install -y graphviz fonts-dejavu
+
+      - name: Check model requirements and consistency
+        run: |
+          python3 scripts/build.py
+          python3 scripts/audit.py
+
+      - name: Download PlantUML
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/plantuml.jar" \
+            https://github.com/plantuml/plantuml/releases/download/v1.2025.2/plantuml-1.2025.2.jar
+
+      # -failfast2: сначала проверяются все файлы, при ошибке сборка падает
+      - name: Render PNG and SVG
+        run: |
+          for fmt in png svg; do
+            java -Djava.awt.headless=true -DPLANTUML_LIMIT_SIZE=16384 \
+              -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -failfast2 \
+              -t$fmt -o "$PWD/out/ci/$fmt" "docs/**/*.puml"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagrams
+          path: out/ci/

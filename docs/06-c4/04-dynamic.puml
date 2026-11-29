@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Dynamic>
+title Динамический вид: ВИ-03 «Назначить экспертов»
+
+Person(coordinator, "Координатор конкурса")
+Container(web, "Веб-клиент", "TypeScript, React")
+Container(api, "Backend API", "Java 21, Spring Boot")
+System_Ext(registry, "Реестр публикаций")
+ContainerDb(db, "Основная БД", "PostgreSQL 16")
+Container(worker, "Фоновый обработчик", "Java 21, Spring Boot")
+ContainerQueue(queue, "Очередь сообщений", "RabbitMQ")
+System_Ext(mail, "Почтовый сервис")
+
+RelIndex(1, coordinator, web, "Запрашивает кандидатов")
+RelIndex(2, web, api, "GET кандидаты по заявке", "JSON/HTTPS")
+RelIndex(3, api, db, "Читает заявку, экспертов и нагрузку", "JDBC")
+RelIndex(4, api, registry, "Запрашивает совместные публикации", "HTTPS")
+RelIndex(5, coordinator, web, "Выбирает экспертов и срок")
+RelIndex(6, web, api, "POST назначения", "JSON/HTTPS")
+RelIndex(7, api, registry, "Повторяет проверку", "HTTPS")
+RelIndex(8, api, db, "Одной транзакцией: назначения, статус заявки, исходящие письма", "JDBC")
+RelIndex(9, worker, db, "Забирает исходящие письма", "JDBC")
+RelIndex(10, worker, queue, "Ставит письма в очередь и получает их", "AMQP")
+RelIndex(11, worker, mail, "Передаёт приглашения, при отказе повторяет", "SMTP/TLS")
+@enduml

@@ -1,0 +1,54 @@
+@startuml
+!include ../../_style.puml
+title ВИ-07 «Принять решение фонда»: отказы и регистрация решения
+
+actor "Экспертный\nсовет" as council
+participant "экспертиза :\nЭкспертиза" as board
+participant "заявка : Заявка" as app
+participant "правило :\nПравилоКонфликта" as rule
+participant "Реестр публикаций\n«system»" as reg
+participant "конкурс : Конкурс" as comp
+participant "решение :\nРешениеФонда" as dec
+participant "Почтовый сервис\n«system»" as mail
+
+council -> board : открытьГолосование(заявка, присутствующие)
+activate board
+loop для каждого присутствующего и каждого правила
+  board -> rule : проверить(персона, заявка)
+  activate rule
+  opt правило соавторства
+    rule -> reg : совместныеПубликации(персоны, годы)
+    activate reg
+    reg --> rule : список публикаций или нет ответа
+    deactivate reg
+  end
+  rule --> board : РезультатПроверки
+  deactivate rule
+end
+
+alt есть результат НЕ_ПРОВЕРЕНО
+  board --> council : отказ: голосование не открыто (И-2)
+else все проверены и после отводов нет кворума
+  board --> council : отказ: нет кворума (И-1)
+else все проверены и кворум есть
+  board --> council : сводный балл, рецензии под номерами
+  deactivate board
+  council -> app : зарегистрироватьРешение(протокол, сводныйБалл)
+  activate app
+  app -> comp : остатокБюджета()
+  activate comp
+  comp --> app : остаток
+  deactivate comp
+  alt голоса не равны числу неотведённых участников
+    app --> council : отказ: проверьте подсчёт (И-4)
+  else голоса сходятся, исход ПОДДЕРЖАТЬ и сумма больше остатка
+    app --> council : отказ: превышен остаток (И-5)
+  else голоса сходятся и остатка достаточно или исход ОТКЛОНИТЬ
+    create dec
+    app -> dec : <<create>> РешениеФонда(исход, голоса, сумма, номерПротокола)
+    app ->> mail : уведомление(решение)
+    app --> council : решение зарегистрировано
+  end
+  deactivate app
+end
+@enduml

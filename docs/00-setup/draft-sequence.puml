@@ -1,0 +1,16 @@
+@startuml
+!include ../../_style.puml
+title Черновик: подача заявки
+
+actor "Заявитель" as a
+participant "Личный кабинет" as ui
+participant "Сервис заявок" as api
+database "БД" as db
+
+a -> ui : подать заявку(черновик)
+ui -> api : POST /applications/{id}/submit
+api -> db : сохранить заявку и обезличенную версию
+db --> api : регистрационный номер
+api --> ui : статус ПОДАНА
+ui --> a : подтверждение с номером
+@enduml

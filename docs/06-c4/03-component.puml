@@ -1,0 +1,49 @@
+@startuml
+!include <C4/C4_Component>
+title Уровень 3. Компоненты контейнера «Backend API»
+
+Container(web, "Веб-клиент", "TypeScript, React")
+
+Container_Boundary(api, "Backend API") {
+  Component(access, "Контроль доступа", "Spring Security", "Роли и сокрытие имён авторов и экспертов")
+  Component(grantsCore, "Конкурсы и заявки", "Java", "Конкурс, КритерийОценки, Заявка")
+  Component(participants, "Участники", "Java", "Персона, Организация, Эксперт")
+  Component(assignments, "Организация экспертизы", "Java", "Экспертиза, Назначение")
+  Component(conflicts, "Проверка конфликтов", "Java", "ПравилоКонфликта и наследники, КонфликтИнтересов")
+  Component(reviews, "Рецензирование", "Java", "Рецензия, ОценкаПоКритерию")
+  Component(decisions, "Решения фонда", "Java", "РешениеФонда, кворум, бюджет")
+  Component(registryClient, "Адаптер реестра", "Java HTTP Client", "Таймаут и результат «не проверено»")
+  Component(outbox, "Исходящие сообщения", "Spring Data JPA", "Письмо сохраняется вместе с изменением")
+}
+
+ContainerDb(db, "Основная БД", "PostgreSQL 16")
+ContainerDb(files, "Файловое хранилище", "MinIO, S3 API")
+System_Ext(registry, "Реестр публикаций")
+
+Rel(web, access, "Все запросы", "JSON/HTTPS")
+Rel(access, grantsCore, "Пропускает")
+Rel(access, participants, "Пропускает")
+Rel(access, assignments, "Пропускает")
+Rel(access, reviews, "Пропускает")
+Rel(access, decisions, "Пропускает")
+Rel(assignments, conflicts, "Проверяет кандидатов и членов совета")
+Rel(assignments, participants, "Читает экспертов")
+Rel(conflicts, participants, "Читает аффилиации")
+Rel(grantsCore, participants, "Читает участников заявки")
+Rel(decisions, grantsCore, "Заявка и остаток бюджета")
+Rel(reviews, conflicts, "Регистрирует самоотвод")
+Rel(conflicts, registryClient, "Запрашивает соавторство")
+Rel(registryClient, registry, "Совместные публикации", "HTTPS")
+Rel(assignments, outbox, "Приглашения")
+Rel(decisions, outbox, "Уведомления")
+Rel(grantsCore, files, "Тексты заявок", "S3/HTTPS")
+Rel(grantsCore, db, "Конкурсы и заявки", "JDBC")
+Rel(participants, db, "Участники", "JDBC")
+Rel(assignments, db, "Назначения", "JDBC")
+Rel(conflicts, db, "Конфликты", "JDBC")
+Rel(reviews, db, "Рецензии", "JDBC")
+Rel(decisions, db, "Решения", "JDBC")
+Rel(outbox, db, "Исходящие", "JDBC")
+
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+!include ../../_style.puml
+title ИС грантовой экспертизы: варианты использования
+left to right direction
+
+actor "Заявитель"                as applicant
+actor "Эксперт"                  as expert
+actor "Представитель фонда"      as officer
+actor "Координатор\nконкурса"    as coordinator
+actor "Экспертный совет"         as council
+actor "Реестр публикаций"        as registry <<system>>
+actor "Почтовый сервис"          as mail <<system>>
+
+coordinator --|> officer
+council --|> officer
+
+rectangle "ИС грантовой экспертизы" {
+  usecase "ВИ-01\nОбъявить конкурс"                 as UC01
+  usecase "ВИ-02\nПодать заявку"                    as UC02
+  usecase "ВИ-03\nНазначить экспертов"              as UC03
+  usecase "ВИ-04\nПроверить конфликт\nинтересов"    as UC04
+  usecase "ВИ-05\nОтрецензировать заявку\n--\nextension points\nзнакомство с заявкой" as UC05
+  usecase "ВИ-06\nЗаявить самоотвод"                as UC06
+  usecase "ВИ-07\nПринять решение фонда"            as UC07
+  usecase "ВИ-08\nПолучить результаты\nэкспертизы"  as UC08
+  usecase "ВИ-09\nКонтролировать ход\nэкспертизы"   as UC09
+}
+
+applicant -- UC02
+applicant -- UC08
+expert -- UC05
+coordinator -- UC01
+coordinator -- UC03
+council -- UC07
+officer -- UC09
+
+UC03 ..> UC04 : <<include>>
+UC07 ..> UC04 : <<include>>
+' стрелка идёт от ВИ-06 к ВИ-05; запись справа налево ставит эксперта слева
+UC05 <.. UC06 : <<extend>>\n[эксперт обнаружил конфликт]\n(знакомство с заявкой)
+
+UC04 -- registry
+' удлинённые связи уводят почтовый сервис вправо, за границу системы
+UC03 --- mail
+UC07 --- mail
+@enduml

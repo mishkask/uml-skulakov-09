@@ -1,0 +1,23 @@
+@startuml
+!include ../../_style.puml
+title Черновик: варианты использования
+left to right direction
+
+actor "Заявитель"   as applicant
+actor "Эксперт"     as expert
+actor "Координатор" as coordinator
+
+rectangle "ИС грантовой экспертизы" {
+  usecase "Подать заявку"             as UC1
+  usecase "Узнать решение фонда"      as UC2
+  usecase "Назначить экспертов"       as UC3
+  usecase "Отрецензировать заявку"    as UC4
+  usecase "Объявить конкурс"          as UC5
+}
+
+applicant -- UC1
+applicant -- UC2
+coordinator -- UC3
+coordinator -- UC5
+expert -- UC4
+@enduml

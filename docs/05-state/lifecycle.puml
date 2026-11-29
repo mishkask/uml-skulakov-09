@@ -1,0 +1,57 @@
+@startuml
+!include ../../_style.puml
+title Жизненный цикл заявки
+hide empty description
+
+state "ЧЕРНОВИК" as DRAFT
+state "ПОДАНА" as SUBMITTED
+state "НА_ОБЕЗЛИЧИВАНИИ" as ANON
+state "НА_ЭКСПЕРТИЗЕ" as REVIEW {
+  state "Подбор экспертов" as PICK
+  state "Сбор рецензий" as COLLECT
+  state "Проверка расхождения" as CHECK
+  [*] --> PICK
+  PICK --> COLLECT : назначить()\n[мест без эксперта нет]
+  COLLECT --> PICK : отказ, самоотвод или\nпросрочка назначения\n/ освободить место
+  COLLECT --> CHECK : рецензияОтправлена\n[получено требуется рецензий]
+  CHECK --> PICK : оценкиСравнены\n[расхождение больше порога\nи третьей рецензии нет]\n/ требуетсяРецензий + 1
+}
+state "РЕЦЕНЗИРОВАНА" as REVIEWED
+state "ПОДДЕРЖАНА" as FUNDED
+state "ОТКЛОНЕНА" as REJECTED
+state "ОТОЗВАНА" as WITHDRAWN
+state "НЕ_ПОДАНА" as EXPIRED
+' два конечных псевдосостояния: успешный и неуспешный финалы
+state done_ok <<end>>
+state done_fail <<end>>
+note right of done_ok : успешный финал
+note right of done_fail : неуспешный финал
+
+SUBMITTED : entry / присвоить номер, если его нет
+WITHDRAWN : entry / отменить незавершённые назначения
+
+[*] --> DRAFT
+DRAFT --> SUBMITTED : подать()\n[заявка полна и приём открыт]\n/ сформировать обезличенную версию
+DRAFT --> EXPIRED : when(момент > срокПодачи)
+
+SUBMITTED --> ANON : обнаруженыСведенияОбАвторах
+ANON --> SUBMITTED : версияИсправлена\n[контроль пройден]
+SUBMITTED --> COLLECT : назначить()\n[не меньше двух экспертов без конфликта]
+
+CHECK --> REVIEWED : оценкиСравнены\n[расхождение в пределах порога\nили третья рецензия есть]
+REVIEWED --> REVIEW : назначитьДопЭкспертизу()\n/ требуетсяРецензий + 1
+
+REVIEWED --> FUNDED : зарегистрироватьРешение()\n[ПОДДЕРЖАТЬ и сумма не больше остатка]
+REVIEWED --> REJECTED : зарегистрироватьРешение()\n[ОТКЛОНИТЬ]
+
+DRAFT --> WITHDRAWN : отозвать()
+SUBMITTED --> WITHDRAWN : отозвать()
+ANON --> WITHDRAWN : отозвать()
+REVIEW --> WITHDRAWN : отозвать()
+REVIEWED --> WITHDRAWN : отозвать()
+
+FUNDED --> done_ok
+REJECTED --> done_fail
+WITHDRAWN --> done_fail
+EXPIRED --> done_fail
+@enduml

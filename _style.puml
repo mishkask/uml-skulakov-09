@@ -1,0 +1,40 @@
+' Общий стиль: подключается первой строкой после @startuml
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam defaultFontColor #102030
+skinparam roundCorner 8
+skinparam ArrowColor #34454F
+skinparam ArrowThickness 1
+
+skinparam actor {
+  BackgroundColor white
+  BorderColor #34454F
+}
+skinparam usecase {
+  BackgroundColor #EAF3FB
+  BorderColor #1F6FB2
+}
+skinparam class {
+  BackgroundColor #F4F8FB
+  BorderColor #1F6FB2
+  HeaderBackgroundColor #EAF3FB
+}
+skinparam object {
+  BackgroundColor #F4F8FB
+  BorderColor #1F6FB2
+}
+skinparam package {
+  BackgroundColor #FBFCFD
+  BorderColor #D98C00
+}
+skinparam rectangle {
+  BackgroundColor #FBFCFD
+  BorderColor #D98C00
+}
+skinparam note {
+  BackgroundColor #FFF8E0
+  BorderColor #D9B44A
+}

@@ -1,0 +1,4 @@
+out/
+*.png
+*.svg
+__pycache__/

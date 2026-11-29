@@ -19,7 +19,7 @@ Rel_D(council, grants, "Рассматривает рецензии, вноси�
 Rel_D(grants, registry, "Запрашивает совместные публикации", "HTTPS")
 Rel_D(grants, mail, "Передаёт приглашения и уведомления", "SMTP")
 Rel(mail, expert, "Доставляет приглашения", "эл. почта")
-Rel(mail, applicant, "Доставляет решения", "эл. почта")
+el(mail, applicant, "Доставляет решения", "эл. почта")
 
 SHOW_LEGEND()
 @enduml
